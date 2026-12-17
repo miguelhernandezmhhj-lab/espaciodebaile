@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espacio de Baile - Edificio Fuero</title>
+  <style>
+    :root {
+      --bg-dark: #23090e;
+      --bg-mid: #3d121a;
+      --card: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.78);
+      --accent: #40b5c4;
+      --accent-bright: #59c8d6;
+      --red: #e05a5a;
+      --green: #48b87d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-mid) 0%, var(--bg-dark) 62%, #180509 100%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 18px 14px 48px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Tabs superiores Inicio / Laboratorio */
+    .top-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--card-border);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--bg-dark);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Vistas */
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero */
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .badge.turq {
+      border-color: rgba(64, 181, 196, 0.65);
+      color: var(--accent-bright);
+    }
+
+    h1 {
+      font-size: clamp(2.15rem, 8.5vw, 3rem);
+      line-height: 0.96;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--accent-bright);
+      margin: 6px 0 14px;
+    }
+
+    .highlight-strip {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--bg-dark);
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+    }
+
+    .schedule-bar {
+      background: #ffffff;
+      color: var(--bg-dark);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 16px;
+    }
+
+    .schedule-pill {
+      background: var(--bg-dark);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    /* Countdown */
+    .countdown-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .countdown-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .time-box {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 4px;
+      text-align: center;
+    }
+
+    .time-box .num {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .time-box .lbl {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-top: 3px;
+      text-transform: uppercase;
+    }
+
+    /* Botones rectangulares de navegación rápida */
+    .quick-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .quick-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 6px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    .quick-btn:hover,
+    .quick-btn:active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: var(--bg-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Tarjetas de sección */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      scroll-margin-top: 76px;
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .card p {
+      font-size: 14.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .item {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px 13px;
+    }
+
+    .item strong {
+      display: block;
+      font-size: 14.5px;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    .item span {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .note-box {
+      margin-top: 12px;
+      background: rgba(64, 181, 196, 0.13);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #eaf9fb;
+    }
+
+    /* Pulseras */
+    .wristbands {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .band {
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.26);
+    }
+
+    .band .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .band.red .dot { background: var(--red); }
+    .band.green .dot { background: var(--green); }
+
+    .band strong {
+      font-size: 13.5px;
+      color: #fff;
+      display: inline;
+    }
+
+    .band p {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      margin-bottom: 0;
+    }
+
+    /* Botones de acción */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      font-size: 14.5px;
+      font-weight: 800;
+      padding: 13px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, opacity 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg-dark);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--bg-dark);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+    }
+
+    /* Laboratorio */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    .idea-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      margin-bottom: 4px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.55);
+      margin-top: 26px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="Navegación principal">
+      <button type="button" class="tab-btn active" id="tab-inicio" onclick="showView('inicio')">Inicio</button>
+      <button type="button" class="tab-btn" id="tab-laboratorio" onclick="showView('laboratorio')">Laboratorio</button>
+    </nav>
+
+    <!-- VISTA INICIO -->
+    <main id="view-inicio" class="view active">
+      <header>
+        <div class="badges">
+          <span class="badge">Espacio Joven Avilés</span>
+          <span class="badge turq">Edificio Fuero</span>
+        </div>
+        <h1>Espacio<br />de Baile</h1>
+        <p class="subtitle">a tu ritmo</p>
+        <div class="highlight-strip">No necesitas saber bailar</div>
+
+        <div class="schedule-bar">
+          <span>2 jueves al mes · 18:00 – 19:00</span>
+          <span class="schedule-pill">Abierto</span>
+        </div>
+
+        <div class="countdown-card">
+          <div class="countdown-label" id="countdown-title">Empezamos el jueves 14 de enero · 18:00</div>
+          <div class="countdown-grid">
+            <div class="time-box"><span class="num" id="cd-days">--</span><span class="lbl">Días</span></div>
+            <div class="time-box"><span class="num" id="cd-hours">--</span><span class="lbl">Horas</span></div>
+            <div class="time-box"><span class="num" id="cd-mins">--</span><span class="lbl">Min</span></div>
+            <div class="time-box"><span class="num" id="cd-secs">--</span><span class="lbl">Seg</span></div>
+          </div>
+        </div>
+
+        <div class="quick-nav">
+          <a href="#espacio" class="quick-btn">El espacio</a>
+          <a href="#que-hacemos" class="quick-btn">Qué hacemos</a>
+          <a href="#info" class="quick-btn">Info y dudas</a>
+        </div>
+      </header>
+
+      <section id="espacio" class="card">
+        <h2>El espacio</h2>
+        <p>Es un espacio abierto para proponer, bailar e improvisar. No es una academia ni una clase cerrada: si no has bailado nunca puedes venir igual, y si ya bailas es un sitio para moverte y probar cosas.</p>
+        <div class="note-box">
+          <strong>No hace falta proponer nada para venir.</strong> Si solo te apetece llegar, moverte y pasar el rato, perfecto.
+        </div>
+      </section>
+
+      <section id="que-hacemos" class="card">
+        <h2>Qué hacemos</h2>
+        <div class="item-list">
+          <div class="item">
+            <strong>Propuestas del grupo</strong>
+            <span>Canciones, estilos o coreos que traiga la gente ese día.</span>
+          </div>
+          <div class="item">
+            <strong>Improvisación y movimiento</strong>
+            <span>Ratos para probar a tu ritmo y pasarlo bien.</span>
+          </div>
+          <div class="item">
+            <strong>Juegos y dinámicas</strong>
+            <span>Si nadie propone nada, hay plan B preparado para que la sesión fluya igual.</span>
+          </div>
+        </div>
+
+        <div class="wristbands">
+          <div class="band red">
+            <div><span class="dot"></span><strong>Pulsera roja</strong></div>
+            <p>Para ir más a tu ritmo, sin presión de salir al centro.</p>
+          </div>
+          <div class="band green">
+            <div><span class="dot"></span><strong>Pulsera verde</strong></div>
+            <p>Para participar más y salir al centro cuando toque dinámica.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="info" class="card">
+        <h2>Info y dudas</h2>
+        <p>Añade canciones a la lista colaborativa o escríbenos por Instagram si tienes cualquier pregunta antes de pasarte.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://open.spotify.com/playlist/6PVz1loQklyh2rwGhoRpqb?si=wkUtmMt-QDyX09S9OEPmKg&utm_source=copy-link&pt=08593ef5ed9e2fa9569cab6a1a84f820&pi=HuSZpceEQRO4i" target="_blank" rel="noopener noreferrer">
+            Proponer canción en Spotify
+          </a>
+          <a class="btn btn-secondary" href="https://ig.me/m/espaciojovenaviles" target="_blank" rel="noopener noreferrer">
+            Preguntar dudas por Instagram
+          </a>
+          <button type="button" class="btn btn-ghost" id="copy-btn" onclick="copyLink()">
+            Copiar enlace de esta página
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- VISTA LABORATORIO -->
+    <section id="view-laboratorio" class="view" aria-label="Laboratorio de ideas">
+      <button type="button" class="back-btn" onclick="showView('inicio')">← Volver</button>
+
+      <header style="margin-bottom: 18px;">
+        <div class="badges">
+          <span class="badge turq">Ideas de sesión</span>
+        </div>
+        <h1>Laboratorio</h1>
+        <p class="subtitle">cosas que podemos probar</p>
+        <p style="font-size: 14px; color: var(--muted);">Algunas propuestas sueltas para ir variando entre un jueves y otro según apetezca ese día.</p>
+      </header>
+
+      <div class="item-list">
+        <div class="item">
+          <span class="idea-tag">Idea 01</span>
+          <strong>Danza con telas</strong>
+          <span>Explorar el movimiento y el espacio con telas, sin pasos fijos que memorizar.</span>
+        </div>
+        <div class="item">
+          <span class="idea-tag">Idea 02</span>
+          <strong>Movimientos urbanos</strong>
+          <span>Probar pasos sueltos, ritmo y energía de estilos urbanos a tu aire.</span>
+        </div>
+        <div class="item">
+          <span class="idea-tag">Idea 03</span>
+          <strong>Bachata y salsa</strong>
+          <span>Probar pasos y juegos de ritmo en clave relajada.</span>
+        </div>
+        <div class="item">
+          <span class="idea-tag">Idea 04</span>
+          <strong>Juegos de contemporáneo y moderno</strong>
+          <span>Dinámicas para soltar el cuerpo, jugar con el espacio e improvisar.</span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 18px;">
+        <p style="margin-bottom: 12px;">¿Se te ocurre alguna otra idea o estilo para probar un jueves?</p>
+        <a class="btn btn-primary" href="https://ig.me/m/espaciojovenaviles" target="_blank" rel="noopener noreferrer">
+          Mándanos tu idea por Instagram
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      Espacio Joven Avilés · denzmike
+    </footer>
+  </div>
+
+  <script>
+    function showView(view) {
+      const inicio = document.getElementById('view-inicio');
+      const lab = document.getElementById('view-laboratorio');
+      const tabInicio = document.getElementById('tab-inicio');
+      const tabLab = document.getElementById('tab-laboratorio');
+
+      if (view === 'laboratorio') {
+        inicio.classList.remove('active');
+        lab.classList.add('active');
+        tabInicio.classList.remove('active');
+        tabLab.classList.add('active');
+        window.location.hash = 'laboratorio';
+      } else {
+        lab.classList.remove('active');
+        inicio.classList.add('active');
+        tabLab.classList.remove('active');
+        tabInicio.classList.add('active');
+        history.replaceState(null, null, window.location.pathname + window.location.search);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    if (window.location.hash === '#laboratorio') {
+      showView('laboratorio');
+    }
+
+    function updateCountdown() {
+      const target = new Date('2027-01-14T18:00:00+01:00').getTime();
+      const now = Date.now();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        document.getElementById('countdown-title').textContent = '¡Ya hemos empezado! 2 jueves al mes · 18:00';
+        document.getElementById('cd-days').textContent = '00';
+        document.getElementById('cd-hours').textContent = '00';
+        document.getElementById('cd-mins').textContent = '00';
+        document.getElementById('cd-secs').textContent = '00';
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    function copyLink() {
+      const btn = document.getElementById('copy-btn');
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        btn.textContent = '¡Enlace copiado!';
+        setTimeout(() => {
+          btn.textContent = 'Copiar enlace de esta página';
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
